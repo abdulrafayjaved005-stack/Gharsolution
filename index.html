@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ghar Solutions Booking Form</title>
+
+<style>
+
+/* ---------- Page Layout ---------- */
+body{
+font-family: system-ui, Arial, sans-serif;
+background:#f3f5f7;
+margin:0;
+padding:20px;
+display:flex;
+justify-content:center;
+}
+
+/* ---------- App Container ---------- */
+.container{
+width:100%;
+max-width:720px;
+background:#fff;
+padding:24px;
+border-radius:12px;
+box-shadow:0 6px 22px rgba(0,0,0,0.08);
+}
+
+/* ---------- Heading ---------- */
+h1{
+text-align:center;
+margin-bottom:10px;
+}
+
+/* ---------- WhatsApp Button ---------- */
+.whatsapp-btn{
+display:block;
+text-align:center;
+margin-bottom:20px;
+padding:10px;
+background:#25D366;
+color:white;
+text-decoration:none;
+border-radius:6px;
+font-size:14px;
+}
+
+.whatsapp-btn:hover{
+background:#1ebe5b;
+}
+
+/* ---------- Form ---------- */
+form{
+margin-bottom:20px;
+}
+
+.field{
+margin-bottom:14px;
+}
+
+label{
+display:block;
+font-size:14px;
+margin-bottom:5px;
+}
+
+input, select, button{
+width:100%;
+padding:9px;
+border-radius:6px;
+border:1px solid #ccc;
+font-size:14px;
+}
+
+/* ---------- Buttons ---------- */
+button{
+background:#0077ff;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+button:hover{
+background:#005fd1;
+}
+
+/* ---------- Filter Buttons ---------- */
+.filters{
+display:flex;
+flex-wrap:wrap;
+gap:6px;
+margin-bottom:14px;
+}
+
+.filters button{
+flex:1;
+background:#e8e8e8;
+color:#333;
+}
+
+.filters button.active{
+background:#0077ff;
+color:white;
+}
+
+/* ---------- Service Card ---------- */
+.service{
+border:1px solid #e2e2e2;
+padding:12px;
+border-radius:8px;
+margin-bottom:10px;
+}
+
+.service.completed{
+opacity:.6;
+text-decoration:line-through;
+}
+
+.meta{
+font-size:13px;
+color:#555;
+margin-top:4px;
+}
+
+/* ---------- Action Buttons ---------- */
+.actions{
+margin-top:8px;
+display:flex;
+gap:6px;
+}
+
+.actions button{
+flex:1;
+font-size:13px;
+padding:6px;
+}
+
+.complete{
+background:#28a745;
+}
+
+.delete{
+background:#d9534f;
+}
+
+/* ---------- Responsive ---------- */
+@media(max-width:600px){
+.container{
+padding:18px;
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+<h1>Ghar Solutions Booking Form</h1>
+
+<!-- ---------- WhatsApp Contact Button ---------- -->
+<a 
+href="https://wa.me/923352849667" 
+target="_blank"
+class="whatsapp-btn"
+aria-label="Contact on WhatsApp">
+WhatsApp Contact
+</a>
+
+<!-- ---------- Service Booking Form ---------- -->
+<form id="serviceForm">
+
+<div class="field">
+<label for="title">Service Title *</label>
+<input id="title" required>
+</div>
+
+<div class="field">
+<label for="phone">Contact Number</label>
+<input id="phone" type="text">
+</div>
+
+<div class="field">
+<label for="email">Contact Email</label>
+<input id="email" type="text">
+</div>
+
+<div class="field">
+<label for="category">Service Category</label>
+<select id="category">
+<option value="">Select Category</option>
+<option>Electrician</option>
+<option>Plumber</option>
+<option>Paint Work</option>
+<option>Masonry</option>
+<option>Carpenter</option>
+</select>
+</div>
+
+<div class="field">
+<label for="start">Service Start Date</label>
+<input type="date" id="start">
+</div>
+
+<div class="field">
+<label for="end">Work End Date</label>
+<input type="date" id="end">
+</div>
+
+<button type="submit">Add Service</button>
+
+</form>
+
+<!-- ---------- Category Filters ---------- -->
+<div class="filters" aria-label="Service Filters">
+<button data-filter="all" class="active">All</button>
+<button data-filter="Electrician">Electrician</button>
+<button data-filter="Plumber">Plumber</button>
+<button data-filter="Paint Work">Paint Work</button>
+<button data-filter="Masonry">Masonry</button>
+<button data-filter="Carpenter">Carpenter</button>
+<button data-filter="completed">Completed</button>
+</div>
+
+<!-- ---------- Service List ---------- -->
+<section id="list" aria-live="polite"></section>
+
+</main>
+
+<script>
+
+/* ---------- Local Storage Key ---------- */
+const STORAGE_KEY = "ghar_solutions_services";
+
+/* ---------- App State ---------- */
+let services = [];
+let currentFilter = "all";
+
+/* ---------- Load Services from Storage ---------- */
+function loadServices(){
+const saved = localStorage.getItem(STORAGE_KEY);
+services = saved ? JSON.parse(saved) : [];
+}
+
+/* ---------- Save Services ---------- */
+function saveServices(){
+localStorage.setItem(STORAGE_KEY, JSON.stringify(services));
+}
+
+/* ---------- Render Services ---------- */
+function render(){
+
+const list = document.getElementById("list");
+list.innerHTML = "";
+
+let filtered = services.filter(service=>{
+
+if(currentFilter==="completed") return service.completed;
+
+if(currentFilter==="all") return true;
+
+return service.category === currentFilter;
+
+});
+
+if(filtered.length===0){
+list.innerHTML="<p>No services found.</p>";
+return;
+}
+
+filtered.forEach(service=>{
+
+const card = document.createElement("article");
+card.className = "service";
+if(service.completed) card.classList.add("completed");
+
+card.innerHTML = `
+<strong>${service.title}</strong>
+<div class="meta">Category: ${service.category || "-"}</div>
+<div class="meta">Phone: ${service.phone || "-"}</div>
+<div class="meta">Email: ${service.email || "-"}</div>
+<div class="meta">Start: ${service.start || "-"} | End: ${service.end || "-"}</div>
+
+<div class="actions">
+<button class="complete">${service.completed ? "Undo" : "Mark Complete"}</button>
+<button class="delete">Delete</button>
+</div>
+`;
+
+card.querySelector(".complete").addEventListener("click",()=>{
+service.completed = !service.completed;
+saveServices();
+render();
+});
+
+card.querySelector(".delete").addEventListener("click",()=>{
+services = services.filter(s=>s.id!==service.id);
+saveServices();
+render();
+});
+
+list.appendChild(card);
+
+});
+
+}
+
+/* ---------- Add Service ---------- */
+document.getElementById("serviceForm").addEventListener("submit",e=>{
+
+e.preventDefault();
+
+const title = document.getElementById("title").value.trim();
+if(!title) return;
+
+const service = {
+id: Date.now(),
+title,
+phone: document.getElementById("phone").value.trim(),
+email: document.getElementById("email").value.trim(),
+category: document.getElementById("category").value,
+start: document.getElementById("start").value,
+end: document.getElementById("end").value,
+completed:false
+};
+
+services.push(service);
+
+saveServices();
+render();
+
+e.target.reset();
+
+});
+
+/* ---------- Filter Buttons ---------- */
+document.querySelectorAll(".filters button").forEach(btn=>{
+
+btn.addEventListener("click",()=>{
+
+document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+
+currentFilter = btn.dataset.filter;
+
+render();
+
+});
+
+});
+
+/* ---------- Initialize App ---------- */
+loadServices();
+render();
+
+</script>
+
+</body>
+</html>
